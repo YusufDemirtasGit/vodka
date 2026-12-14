@@ -1,0 +1,31 @@
+name: VODKA activity
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vodka-activity.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vodka-activity
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.repository == 'YusufDemirtasGit/vodka'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 97b37e33c4646eb76c64ed0db193e8c61cc3d7e5
+          sparse-checkout: .contrib
+          persist-credentials: false
+      - name: Summarize new upstream issues and PR feedback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .contrib/scan.py
